@@ -123,7 +123,13 @@
       }
       const gl = this.gl; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.hue); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 720, 1, 0, gl.RGBA, gl.FLOAT, d);
     }
-    render(r, { width, height, ev = 0, original = false, seed = 7 }) {
+    // split 0..1: lewa część kadru to oryginał, prawa to receptura; null wyłącza podział
+    render(r, o) {
+      const { width, height, split = null } = o; this._draw(r, o); if (split === null || o.original || !this.w) return;
+      const gl = this.gl, x = Math.round(width * split); if (!x) return;
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, x, height); this._draw(r, { ...o, original: true }); gl.disable(gl.SCISSOR_TEST);
+    }
+    _draw(r, { width, height, ev = 0, original = false, seed = 7 }) {
       const gl = this.gl; if (!this.w) return;
       if (this.cv.width !== width || this.cv.height !== height) { this.cv.width = width; this.cv.height = height; }
       r = original ? { ...R.DEFAULTS } : r;

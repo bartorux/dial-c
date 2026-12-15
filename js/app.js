@@ -16,7 +16,7 @@
   const fileName = (s) => s.replace(/ł/g, 'l').replace(/Ł/g, 'L').normalize('NFD').replace(/[^A-Za-z0-9 _-]/g, '').trim().replace(/\s+/g, '-') || 'photo';
 
   let mine = store.get('receptury', []).map((r) => ({ ...R.clean(r), id: r.id }));
-  let cur = { ...R.PRESETS[1] }, ev = 0, peek = false;
+  let cur = { ...R.PRESETS[1] }, ev = 0, peek = false, split = null;
 
   /* ---------- zdjęcie i kamera ---------- */
   let engine = null, photo = null, stream = null, raf = 0;
@@ -28,7 +28,13 @@
     const box = $('frame'), dpr = Math.min(2, window.devicePixelRatio || 1), pad = matchMedia('(max-width:900px)').matches ? 14 : 24, k = Math.min((box.clientWidth - pad) / engine.w, (box.clientHeight - pad) / engine.h) * dpr;
     const [w, h] = [Math.max(1, Math.round(engine.w * k)), Math.max(1, Math.round(engine.h * k))];
     $('view').style.width = w / dpr + pad + 'px'; $('view').style.height = h / dpr + pad + 'px';
-    engine.render(cur, { width: w, height: h, ev, original: peek, seed: stream ? Math.random() * 90 : 7 });
+    engine.render(cur, { width: w, height: h, ev, original: peek, split, seed: stream ? Math.random() * 90 : 7 });
+    drawSplit(w / dpr, h / dpr, pad / 2);
+  }
+  function drawSplit(w, h, m) {
+    const s = $('split'), v = $('view'); s.hidden = split === null || peek; if (s.hidden) return;
+    s.style.cssText = `left:${v.offsetLeft + m}px;top:${v.offsetTop + m}px;width:${w}px;height:${h}px;--at:${split * 100}%`;
+    s.setAttribute('aria-valuenow', Math.round(split * 100)); $('splitName').textContent = cur.name;
   }
   let queued = false;
   window.addEventListener('resize', () => redraw());
@@ -89,9 +95,16 @@
   $('peekBtn').onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setPeek(true); } };
   $('peekBtn').onkeyup = $('peekBtn').onblur = () => setPeek(false);
 
-  $('view').onpointerdown = (e) => { if (e.button === 0) { $('view').setPointerCapture(e.pointerId); setPeek(true); } };
-  $('view').onpointerup = $('view').onpointercancel = () => setPeek(false);
-  $('view').oncontextmenu = (e) => { if (peek) e.preventDefault(); };
+  // Podział: ciągnięcie w dowolnym miejscu zdjęcia przesuwa linię. Bez podziału przytrzymanie pokazuje oryginał.
+  const setSplit = (v) => { split = v === null ? null : Math.max(0, Math.min(1, v)); redraw(); };
+  const splitAt = (e) => { const r = $('split').getBoundingClientRect(); if (r.width) setSplit((e.clientX - r.left) / r.width); };
+  let drag = false;
+  $('splitBtn').onclick = () => { const on = split === null; $('splitBtn').classList.toggle('on', on); $('splitBtn').setAttribute('aria-pressed', on); $('view').classList.toggle('cut', on); setSplit(on ? 0.5 : null); };
+  $('split').onkeydown = (e) => { const d = { ArrowLeft: -0.05, ArrowDown: -0.05, ArrowRight: 0.05, ArrowUp: 0.05, Home: -1, End: 1 }[e.key]; if (d) { e.preventDefault(); setSplit(split + d); } };
+  $('view').onpointerdown = (e) => { if (e.button !== 0) return; $('view').setPointerCapture(e.pointerId); if (split === null) setPeek(true); else { drag = true; splitAt(e); } };
+  $('view').onpointermove = (e) => { if (drag) splitAt(e); };
+  $('view').onpointerup = $('view').onpointercancel = () => { drag = false; setPeek(false); };
+  $('view').oncontextmenu = (e) => { if (peek || drag) e.preventDefault(); };
   const dark = (on) => { document.documentElement.toggleAttribute('data-dark', on); $('darkBtn').setAttribute('aria-pressed', on); document.querySelector('meta[name=theme-color]').content = on ? '#13233f' : '#e6edf7'; };
   dark(store.get('ciemno', false)); $('darkBtn').onclick = () => { const on = !document.documentElement.hasAttribute('data-dark'); store.set('ciemno', on); dark(on); };
 

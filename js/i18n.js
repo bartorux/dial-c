@@ -3,7 +3,7 @@
   'use strict';
   const EN = {
     // page
-    'Otwórz': 'Open', ' zdjęcie': ' photo', 'Kamera': 'Camera', 'Wyłącz kamerę': 'Stop camera', 'Oryginał': 'Original', 'Zapisz': 'Save', 'Zdjęcie': 'Photo',
+    'Otwórz': 'Open', ' zdjęcie': ' photo', 'Kamera': 'Camera', 'Wyłącz kamerę': 'Stop camera', 'Oryginał': 'Original', 'Porównaj': 'Compare', 'Oryginał i efekt obok siebie na jednym zdjęciu': 'Original and result side by side on one photo', 'Linia podziału: oryginał po lewej, efekt po prawej': 'Divider: original on the left, result on the right', 'Zapisz': 'Save', 'Zdjęcie': 'Photo',
     'Jasne lub ciemne tło': 'Light or dark background', 'Ciemne tło': 'Dark background', 'Przytrzymaj, żeby zobaczyć oryginał': 'Hold to see the original', 'Zrób zdjęcie': 'Take photo',
     'Podgląd zdjęcia z receptury': 'Photo preview with the recipe applied', 'Wybór stylu': 'Choose a look', 'Narzędzia': 'Tools', 'Receptura': 'Recipe', 'Dodaj': 'Add', 'Aparat': 'Fujifilm',
     'Zdjęcie przykładowe: Aniket Deole, Unsplash': 'Sample photo: Aniket Deole, Unsplash',
