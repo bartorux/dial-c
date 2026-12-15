@@ -270,7 +270,12 @@
 
   /* ---------- zakładki ---------- */
   const tabs = ['recipe', 'import', 'camera'];
-  function tab(n) { tabs.forEach((t) => { $(t).hidden = t !== n; $('t-' + t).setAttribute('aria-selected', t === n); $('t-' + t).tabIndex = t === n ? 0 : -1; }); if (n === 'camera') drawCamera(); }
+  function tab(n) {
+    const app = $('app'), was = app.dataset.tab; app.dataset.tab = n;
+    tabs.forEach((t) => { $(t).hidden = t !== n; $('t-' + t).setAttribute('aria-selected', t === n); $('t-' + t).tabIndex = t === n ? 0 : -1; }); if (n === 'camera') drawCamera();
+    // telefon: nowa zakładka zaczyna się od góry, a zdjęcie wraca razem z recepturą
+    if (was !== n && matchMedia('(max-width:900px)').matches) window.scrollTo(0, n === 'recipe' ? 0 : Math.min(window.scrollY, $('stage').offsetHeight));
+  }
   tabs.forEach((t, i) => { $('t-' + t).onclick = () => tab(t); $('t-' + t).onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (d) { const n = tabs[(i + d) % 3]; tab(n); $('t-' + n).focus(); } }; });
 
   /* ---------- screenshot ---------- */
