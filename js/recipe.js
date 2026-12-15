@@ -88,16 +88,16 @@
     }
   }
 
-  // Wartości w kolejności i brzmieniu z menu aparatu, do ręcznego wpisania (FS1–FS3).
+  // Do ręcznego wpisania w aparacie (FS1–FS3): [nazwa ang., wartość ang., nazwa z polskiego menu X-T30 III, wartość pol.]
   function menu(r) {
-    const n = (v) => (v > 0 ? '+' : '') + v, lv = ['OFF', 'WEAK', 'STRONG'], mono = MONO.has(r.sim);
+    const n = (v) => (v > 0 ? '+' : '') + v, lv = ['OFF', 'WEAK', 'STRONG'], lp = ['WYŁ.', 'SŁABY', 'SILNY'], mono = MONO.has(r.sim), z = (v) => (v > 0 ? '+' : '') + String(v).replace('-', '−').replace('.', ',');
     const wb = { 2: 'AUTO', 0x8020: 'AUTO, WHITE PRIORITY', 0x8021: 'AUTO, AMBIENCE PRIORITY', 4: 'DAYLIGHT', 0x8006: 'SHADE', 0x8001: 'FLUORESCENT 1', 0x8002: 'FLUORESCENT 2', 0x8003: 'FLUORESCENT 3', 6: 'INCANDESCENT', 8: 'UNDERWATER' };
-    const gr = { 1: 'OFF', 2: 'WEAK, SMALL', 3: 'STRONG, SMALL', 4: 'WEAK, LARGE', 5: 'STRONG, LARGE' };
-    const L = [['FILM SIMULATION', SIMS[r.sim].toUpperCase()], ['GRAIN EFFECT', gr[r.grain]]];
-    if (!mono) L.push(['COLOR CHROME EFFECT', lv[r.cc]], ['COLOR CHROME FX BLUE', lv[r.fxb]]);
-    L.push(['WHITE BALANCE', r.wb === 0x8007 ? r.kelvin + 'K' : wb[r.wb]], ['WB SHIFT', `R ${n(r.r)}, B ${n(r.b)}`], ['DYNAMIC RANGE', 'DR' + r.dr], ['TONE CURVE', `H ${n(r.hi)}, S ${n(r.sh)}`]);
-    if (!mono) L.push(['COLOR', n(r.color)]);
-    L.push(['SHARPNESS', n(r.sharp)], ['HIGH ISO NR', n(r.nr)], ['CLARITY', n(r.clarity)]);
+    const gr = { 1: 'OFF', 2: 'WEAK, SMALL', 3: 'STRONG, SMALL', 4: 'WEAK, LARGE', 5: 'STRONG, LARGE' }, gp = { 1: 'WYŁ.', 2: 'SŁABY, małe', 3: 'SILNY, małe', 4: 'SŁABY, duże', 5: 'SILNY, duże' }, k = r.wb === 0x8007, sim = SIMS[r.sim].toUpperCase();
+    const L = [['FILM SIMULATION', sim, 'SYMULACJA FILMU', sim], ['GRAIN EFFECT', gr[r.grain], 'EFEKT ZIARNISTOŚCI', gp[r.grain]]];
+    if (!mono) L.push(['COLOR CHROME EFFECT', lv[r.cc], 'EFEKT KOLORU CHROM.', lp[r.cc]], ['COLOR CHROME FX BLUE', lv[r.fxb], 'COLOR CHROME FX NIEBIESKI', lp[r.fxb]]);
+    L.push(['WHITE BALANCE', k ? r.kelvin + 'K' : wb[r.wb], 'BALANS BIELI', k ? r.kelvin + 'K' : WB[r.wb]], ['WB SHIFT', `R ${n(r.r)}, B ${n(r.b)}`, 'PRZESUNIĘCIE BALANSU BIELI', `R ${z(r.r)}, B ${z(r.b)}`], ['DYNAMIC RANGE', 'DR' + r.dr, 'ZAKRES DYNAMICZNY', 'DR' + r.dr], ['TONE CURVE', `H ${n(r.hi)}, S ${n(r.sh)}`, 'KRZYWA TONALNA', `światła ${z(r.hi)}, cienie ${z(r.sh)}`]);
+    if (!mono) L.push(['COLOR', n(r.color), 'KOLOR', z(r.color)]);
+    L.push(['SHARPNESS', n(r.sharp), 'WYOSTRZENIE', z(r.sharp)], ['HIGH ISO NR', n(r.nr), 'WYSOKI NR ISO', z(r.nr)], ['CLARITY', n(r.clarity), 'PRZEJRZYSTOŚĆ', z(r.clarity)]);
     return L;
   }
 

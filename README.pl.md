@@ -42,7 +42,7 @@ GitHub może wstrzymać codzienne uruchamianie, gdy w repozytorium długo nic si
 
 ## Aparat
 
-Tryb połączenia w aparacie: **USB RAW CONV./BACKUP RESTORE**.
+Tryb połączenia w aparacie: **KONW. RAW/PRZYWR. KOPII USB** (po angielsku USB RAW CONV./BACKUP RESTORE).
 
 - Zapis jest odblokowany dla X100VI, X-E5, X-S20, X-M5, X-T30 III, X-T50, X-T5, X-H2, X-H2S, GFX100 II, GFX100S II i GFX100RF. Pozostałe modele: tylko odczyt.
 - Ta aplikacja nie była jeszcze sprawdzona na żadnym prawdziwym aparacie, tylko na symulowanym.

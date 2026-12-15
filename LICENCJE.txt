@@ -349,5 +349,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 === Zdjecie przykladowe / sample photo ===
-Leigh Kendell, Unsplash, CC0 1.0 (public domain), https://unsplash.com/@leighkendell
+"Photo of Valley" by Aniket Deole, Unsplash License (https://unsplash.com/license), https://unsplash.com/photos/M6XC789HLe8
+Resized, shadows slightly lifted.
 From the elementary OS wallpaper collection: https://github.com/elementary/wallpapers

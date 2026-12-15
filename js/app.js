@@ -237,8 +237,9 @@
   // FS1–FS3: żadna znana komenda USB ich nie zapisuje, więc pokazujemy wartości do wpisania w aparacie.
   function cheat() {
     const r = R.clean(cur), d = $('dlg');
-    d.innerHTML = `<h2>${T('„{0}” na pokrętle FS', esc(r.name))}</h2><ol><li>${T('W aparacie: IMAGE QUALITY SETTING, potem FILM SIMULATION DIAL SETTING.')}</li><li>${T('Wybierz FS1, FS2 albo FS3, ustaw film i włącz FS RECIPE.')}</li><li>${T('Przepisz wartości i zapisz przyciskiem DISP/BACK.')}</li></ol>
-      <table>${R.menu(r).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table><p class="hint">${T('FS1–FS3 trzeba wpisać ręcznie. Po kablu da się wgrać tylko sloty C.')}</p><div class="acts"><button class="btn solid" id="no">${T('Zamknij')}</button></div>`;
+    const pl = T.lang === 'pl';
+    d.innerHTML = `<h2>${T('„{0}” na pokrętle FS', esc(r.name))}</h2><ol><li>${T('W aparacie: USTAWIENIA JAKOŚCI OBRAZU, potem USTAWIENIE POKRĘTŁA SYMULACJI FILMU.<small>Menu po angielsku: IMAGE QUALITY SETTING, FILM SIMULATION DIAL SETTING</small>')}</li><li>${T('Wybierz FS1, FS2 albo FS3, ustaw film i włącz zapis receptury (po angielsku FS RECIPE).')}</li><li>${T('Przepisz wartości i zapisz przyciskiem DISP/BACK.')}</li></ol>
+      <table>${R.menu(r).map(([k, v, kp, vp]) => `<tr><td>${pl ? `${kp}<small class="en">${k}</small>` : k}</td><td>${pl ? vp : v}</td></tr>`).join('')}</table><p class="hint">${T('FS1–FS3 trzeba wpisać ręcznie. Po kablu da się wgrać tylko sloty C.')}</p><div class="acts"><button class="btn solid" id="no">${T('Zamknij')}</button></div>`;
     $('no').onclick = () => d.close(); d.showModal();
   }
   const newId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -331,11 +332,11 @@
 
   /* ---------- aparat ---------- */
   const log = []; const addLog = (t) => { log.push(new Date().toLocaleTimeString(T.locale()) + '  ' + t); if (log.length > 400) log.shift(); };
-  let cam = null, info = null, snap = null, demo = false, busy = '', err = null;
+  let cam = null, info = null, snap = null, demo = false, busy = '', err = null, blocked = false;
   const isMac = /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2, isWin = /Win/.test(navigator.platform);
   const help = () => `
     <details${isMac ? ' open' : ''}><summary>Mac</summary><div><p>${T('macOS sam przejmuje każdy podłączony aparat. Zamknij Zdjęcia, Pobieranie obrazów i X RAW Studio. Jeśli to nie pomoże, uruchom w Terminalu, połącz się tutaj, a potem przerwij skrótem Control + C:')}</p><pre>while true; do pkill -9 -x ptpcamerad; sleep 0.3; done</pre></div></details>
-    <details${isWin ? ' open' : ''}><summary>Windows</summary><div><p>${T('Windows nie wpuszcza Chrome do aparatu, dopóki nie zmienisz jego sterownika na WinUSB. Potrzebne są uprawnienia administratora.')}</p><ol><li>${T('Ustaw tryb USB w aparacie, podłącz go i włącz. Zamknij X RAW Studio i inne programy do zdjęć.')}</li><li>${T('Uruchom program Zadig i zaznacz Options, List All Devices.')}</li><li>${T('Wybierz z listy aparat. <b>Sprawdź, że pierwsza część USB ID to 04CB.</b> Inny numer to inne urządzenie, na przykład mysz lub klawiatura.')}</li><li>${T('Po prawej ustaw WinUSB i kliknij Replace Driver.')}</li><li>${T('Odłącz i podłącz aparat, potem kliknij tu „Połącz”.')}</li></ol><p class="note">${T('Inne programy mogą przestać widzieć aparat. Żeby to cofnąć, znajdź go w Menedżerze urządzeń, wybierz Odinstaluj urządzenie, zaznacz usunięcie sterownika i podłącz aparat ponownie.')}</p></div></details>`;
+    <details${isWin ? ' open' : ''}><summary>Windows</summary><div><p>${T('Windows nie wpuszcza Chrome do aparatu, dopóki nie zmienisz jego sterownika na WinUSB. Potrzebne są uprawnienia administratora. Bez nich użyj Maca.')}</p><ol><li>${T('Zrób kopię ustawień w Fujifilm Tether App. Po zmianie sterownika ten program może nie zobaczyć aparatu.')}</li><li>${T('Zostaw aparat podłączony i włączony, a inne programy do zdjęć zamknij. Uruchom Zadig (zadig.akeo.ie) i zaznacz Options, List All Devices.')}</li><li>${T('Wybierz z listy aparat. <b>Sprawdź, że pierwsza część USB ID to 04CB.</b> Inny numer to inne urządzenie, na przykład mysz lub klawiatura.')}</li><li>${T('Po prawej ustaw WinUSB i kliknij Replace Driver.')}</li><li>${T('Odłącz i podłącz aparat, potem kliknij tu „Połącz”.')}</li></ol><p class="note">${T('Inne programy mogą przestać widzieć aparat. Żeby to cofnąć, znajdź go w Menedżerze urządzeń, wybierz Odinstaluj urządzenie, zaznacz usunięcie sterownika i podłącz aparat ponownie.')}</p></div></details>`;
   function drawCamera() {
     const el = $('camera');
     const errBox = err ? `<p class="note bad">${esc(err)}</p>` : '';
@@ -344,12 +345,12 @@
       const usb = 'usb' in navigator && !PREVIEW;
       el.innerHTML = `${errBox}
         ${PREVIEW ? `<p class="note">${T('W tym podglądzie działa tylko aparat testowy. Prawdziwy podłączysz w pełnej wersji otwartej w Chrome na komputerze.')}</p>` : usb ? '' : `<p class="note">${T('Ta przeglądarka nie obsługuje USB. Otwórz stronę w Chrome lub Edge na komputerze. iPhone tego nie potrafi.')}</p>`}
-        <h2>${T('Podłącz aparat Fujifilm')}</h2>
-        <ol><li>${T('Zacznij bez kabla, bo podłączony aparat może blokować menu. Naciśnij MENU/OK, otwórz zakładkę NETWORK/USB SETTING i w CONNECTION MODE wybierz <b>USB RAW CONV./BACKUP RESTORE</b>.')}</li><li>${T('Tam też ustaw USB POWER SUPPLY/COMM SETTING na <b>AUTO</b>.')}</li><li>${T('Wyłącz aparat, podłącz go kablem USB do przesyłania danych i włącz.')}</li><li>${T('Kliknij „Połącz” i wybierz aparat z listy.')}</li></ol>
+        ${blocked && err ? help() : ''}<h2>${T('Podłącz aparat Fujifilm')}</h2>
+        <ol><li>${T('Zacznij bez kabla, bo podłączony aparat może blokować menu. Naciśnij MENU/OK, otwórz zakładkę USTAWIENIA SIECI/USB i w TRYB POŁĄCZENIA wybierz <b>KONW. RAW/PRZYWR. KOPII USB</b>.<small>Menu po angielsku: NETWORK/USB SETTING, CONNECTION MODE, USB RAW CONV./BACKUP RESTORE</small>')}</li><li>${T('Tam też ustaw USTAWIENIA ZASILANIA/KOM. USB na <b>AUTOMATYCZNE</b>.<small>Menu po angielsku: USB POWER SUPPLY/COMM SETTING, AUTO</small>')}</li><li>${T('Wyłącz aparat, podłącz go kablem USB do przesyłania danych i włącz.')}</li><li>${T('Kliknij „Połącz” i wybierz aparat z listy.')}</li></ol>
         <button class="btn solid wide" data-a="connect"${usb && !busy ? '' : ' disabled'}>${busy || T('Połącz')}</button>
         <div class="acts"><button class="btn wide" data-a="demo"${busy ? ' disabled' : ''}>${T('Wypróbuj na aparacie testowym')}</button></div>
         <p class="hint" style="margin-top:8px">${T('Aparat testowy jest udawany. Pozwala przejść cały proces bez sprzętu.')}</p>
-        <h2>${T('Gdy nie chce się połączyć')}</h2>${help()}${diag}`;
+        ${blocked && err ? '' : `<h2>${T('Gdy nie chce się połączyć')}</h2>${help()}`}${diag}`;
       return;
     }
     const lvl = info.support;
@@ -362,13 +363,13 @@
       <input type="file" id="bakf" accept=".json,application/json" hidden><div style="height:18px"></div>${diag}`;
   }
   const setBusy = (t) => { busy = t; if (!$('camera').hidden) drawCamera(); };
-  const explain = (e) => (e.kind === 'busy' && isWin ? T('Windows nie wpuścił Chrome do aparatu. Trzeba zmienić sterownik, instrukcja jest niżej.') : e.kind === 'busy' ? T('Coś innego trzyma połączenie z aparatem. Niżej jest instrukcja dla Maca i Windows.') : e.kind === 'mode' ? e.message + T(' Ustaw USB RAW CONV./BACKUP RESTORE, wyłącz i włącz aparat.') : e.message || String(e));
+  const explain = (e) => (e.kind === 'busy' && isWin ? T('Chrome widzi aparat, ale Windows nie oddaje mu połączenia. Ustawienia w aparacie są w porządku, został sterownik:') : e.kind === 'busy' ? T('Przeglądarka widzi aparat, ale coś innego trzyma połączenie. Ustawienia w aparacie są w porządku, zostało to:') : e.kind === 'mode' ? e.message + T(' Ustaw TRYB POŁĄCZENIA na KONW. RAW/PRZYWR. KOPII USB (USB RAW CONV./BACKUP RESTORE), potem wyłącz i włącz aparat.') : e.message || String(e));
   const saveBackup = (b) => { store.set('kopia', b); if (!demo) download(new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' }), `dial-c-backup-${fileName(b.model)}-${stamp()}.json`); };
 
   async function connect(dev, isDemo) {
     err = null; demo = isDemo; cam = new U.FujiUSB(addLog); setBusy(T('Łączę'));
     try { info = await cam.connect(dev); snap = null; setBusy(T('Czytam sloty')); snap = await cam.readAll(); if (!snap.slots.every((s) => s.empty || s.complete)) err = T('Część ustawień nie dała się odczytać. Zapis będzie zablokowany, dopóki kopia nie będzie pełna.'); }
-    catch (e) { addLog(T('Błąd: ') + e.message); err = explain(e); if (cam.connected) await cam.disconnect(); }
+    catch (e) { addLog(T('Błąd: ') + e.message); err = explain(e); blocked = e.kind === 'busy'; if (cam.connected) await cam.disconnect(); }
     setBusy('');
   }
   function confirmWrite(n) {
