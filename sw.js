@@ -1,5 +1,5 @@
 // Raise this number with every release so phones fetch the new version.
-const V = 'dialc-1';
+const V = 'dialc-2';
 const CORE = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/i18n.js', 'js/recipe.js', 'js/camera-usb.js', 'js/engine.js', 'js/sample.js', 'js/app.js', 'fonts/archivo.woff2', 'fonts/archivo-x.woff2', 'dane/nowosci.js', 'img/icon-192.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('dialc-') && x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())));

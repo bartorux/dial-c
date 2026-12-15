@@ -345,7 +345,7 @@
       el.innerHTML = `${errBox}
         ${PREVIEW ? `<p class="note">${T('W tym podglądzie działa tylko aparat testowy. Prawdziwy podłączysz w pełnej wersji otwartej w Chrome na komputerze.')}</p>` : usb ? '' : `<p class="note">${T('Ta przeglądarka nie obsługuje USB. Otwórz stronę w Chrome lub Edge na komputerze. iPhone tego nie potrafi.')}</p>`}
         <h2>${T('Podłącz aparat Fujifilm')}</h2>
-        <ol><li>${T('W aparacie wybierz w menu NETWORK/USB SETTING w pozycji CONNECTION MODE tryb <b>USB RAW CONV./BACKUP RESTORE</b>.')}</li><li>${T('Tam też ustaw USB POWER SUPPLY/COMM SETTING na <b>AUTO</b>.')}</li><li>${T('Podłącz kabel USB do przesyłania danych i włącz aparat.')}</li><li>${T('Kliknij „Połącz” i wybierz aparat z listy.')}</li></ol>
+        <ol><li>${T('Zacznij bez kabla, bo podłączony aparat może blokować menu. Naciśnij MENU/OK, otwórz zakładkę NETWORK/USB SETTING i w CONNECTION MODE wybierz <b>USB RAW CONV./BACKUP RESTORE</b>.')}</li><li>${T('Tam też ustaw USB POWER SUPPLY/COMM SETTING na <b>AUTO</b>.')}</li><li>${T('Wyłącz aparat, podłącz go kablem USB do przesyłania danych i włącz.')}</li><li>${T('Kliknij „Połącz” i wybierz aparat z listy.')}</li></ol>
         <button class="btn solid wide" data-a="connect"${usb && !busy ? '' : ' disabled'}>${busy || T('Połącz')}</button>
         <div class="acts"><button class="btn wide" data-a="demo"${busy ? ' disabled' : ''}>${T('Wypróbuj na aparacie testowym')}</button></div>
         <p class="hint" style="margin-top:8px">${T('Aparat testowy jest udawany. Pozwala przejść cały proces bez sprzętu.')}</p>
