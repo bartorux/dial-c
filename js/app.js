@@ -186,7 +186,7 @@
       <h2>${T('Światło i kolor')}</h2>${seg('dr', [[100, 'DR100'], [200, 'DR200'], [400, 'DR400']])}${seg('cc', lv, m)}${seg('fxb', lv, m)}
       <h2>${T('Balans bieli')}</h2><select class="sel" data-k="wb" id="f-wb" aria-label="${T('Tryb balansu bieli')}">${opts('wb', R.WB)}</select>
       ${cur.wb === 0x8007 ? `<div class="kel"><label for="f-kelvin"><span>${T('Temperatura')}</span><b id="o-kelvin">${R.show('kelvin', cur)}</b></label><input type="range" id="f-kelvin" data-k="kelvin" min="2500" max="10000" step="50" value="${cur.kelvin}"></div>` : ''}
-      <div class="wb"><div class="pad" id="pad" aria-hidden="true"><i></i></div><div>${['r', 'b'].map((k) => `<div class="step" role="group" aria-label="${R.LABELS[k]}"><span>${{ r: T('Czerwień'), b: T('Błękit') }[k]}</span><button data-step="${k}" data-d="-1" aria-label="${T('Mniej')}">−</button><b id="o-${k}">${R.show(k, cur)}</b><button data-step="${k}" data-d="1" aria-label="${T('Więcej')}">+</button></div>`).join('')}</div></div>
+      <div class="wb"><div class="pad" id="pad" aria-hidden="true"><i></i></div><div>${['r', 'b'].map((k) => `<div class="step" role="group" aria-label="${R.LABELS[k]}"><span>${{ r: T('Czerwień'), b: T('Błękit') }[k]}</span><button data-step="${k}" data-d="-1" aria-label="${T('Mniej')}">−</button><b id="o-${k}">${R.show(k, cur)}</b><button data-step="${k}" data-d="1" aria-label="${T('Więcej')}">+</button></div>`).join('')}<button class="btn wide" id="pad0" title="${T('Ustaw przesunięcie barwowe na zero')}">${T('Wyzeruj')}</button></div></div>
       <h2>${T('Ziarno')}</h2><div class="grains">${Object.entries(GR()).map(([v, t]) => `<button data-k="grain" data-v="${v}" aria-pressed="${cur.grain === Number(v)}"><canvas width="96" height="96"></canvas>${t}</button>`).join('')}</div>
       <h2>${T('Ekspozycja podglądu')}</h2><div class="kel" style="margin-top:0"><label for="f-ev"><span class="hint">${T('Nie trafia do aparatu')}</span><b id="o-ev">${R.sgn(ev)}</b></label></div><input type="range" id="f-ev" min="-2" max="2" step="0.1" value="${ev}">
       <details style="margin-top:22px"><summary>${T('Przenoszenie moich receptur')}</summary><div class="acts" style="margin-top:0"><button class="btn" id="exp">${T('Zapisz do pliku')}</button><button class="btn" id="imp">${T('Wczytaj z pliku')}</button><input type="file" id="impf" accept=".json,application/json" hidden></div></details>
@@ -202,7 +202,8 @@
       x.putImageData(d, 0, 0); const c = b.querySelector('canvas').getContext('2d'); c.imageSmoothingEnabled = z > 2; c.drawImage(s, 0, 0, 96, 96);
     });
   }
-  function drawPad() { const i = $('pad').firstElementChild; i.style.left = ((cur.r + 9.5) / 19) * 100 + '%'; i.style.top = ((9.5 - cur.b) / 19) * 100 + '%'; $('o-r').textContent = R.show('r', cur); $('o-b').textContent = R.show('b', cur); }
+  function drawPad() { const i = $('pad').firstElementChild; i.style.left = ((cur.r + 9.5) / 19) * 100 + '%'; i.style.top = ((9.5 - cur.b) / 19) * 100 + '%'; $('o-r').textContent = R.show('r', cur); $('o-b').textContent = R.show('b', cur); $('pad0').disabled = !cur.r && !cur.b; }
+  const padZero = () => { cur.r = cur.b = 0; drawPad(); redraw(); };
   function setKnob(k, v) {
     const [lo, hi, st] = R.RANGES[k]; v = Math.max(lo, Math.min(hi, Math.round(v / st) * st)); if (v === cur[k]) return; cur[k] = v;
     const e = $('recipe').querySelector(`[data-knob="${k}"]`); e.querySelector('svg').innerHTML = knobSvg(k); e.querySelector('b').textContent = R.show(k, cur); e.setAttribute('aria-valuenow', v); e.setAttribute('aria-valuetext', R.show(k, cur)); redraw();
@@ -216,7 +217,8 @@
   });
   pane.addEventListener('pointermove', (e) => { if (pd) padAt(e); if (!kd) return; const [lo, hi] = R.RANGES[kd.k], d = e.clientX - kd.x - (kd.mouse ? e.clientY - kd.y : 0); setKnob(kd.k, kd.v + (d / 150) * (hi - lo)); });
   for (const t of ['pointerup', 'pointercancel']) pane.addEventListener(t, () => { kd = null; pd = false; });
-  pane.addEventListener('dblclick', (e) => { const n = e.target.closest('[data-knob]'); if (n && n.getAttribute('aria-disabled') !== 'true') setKnob(n.dataset.knob, 0); if (e.target.closest('#pad')) { cur.r = cur.b = 0; drawPad(); redraw(); } });
+  pane.addEventListener('dblclick', (e) => { const n = e.target.closest('[data-knob]'); if (n && n.getAttribute('aria-disabled') !== 'true') setKnob(n.dataset.knob, 0); if (e.target.closest('#pad')) padZero(); });
+  pane.addEventListener('click', (e) => { if (e.target.closest('#pad0')) padZero(); });
   pane.addEventListener('wheel', (e) => { const n = e.target.closest('[data-knob]'); if (n && n === document.activeElement) { e.preventDefault(); setKnob(n.dataset.knob, cur[n.dataset.knob] - Math.sign(e.deltaY) * R.RANGES[n.dataset.knob][2]); } }, { passive: false });
   pane.addEventListener('keydown', (e) => {
     const n = e.target.closest('[data-knob]'); if (!n) return; const k = n.dataset.knob, [lo, hi, st] = R.RANGES[k];

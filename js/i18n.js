@@ -29,6 +29,7 @@
     'Wczytano receptury: {0}': 'Recipes loaded: {0}', 'To nie jest plik z recepturami z tej aplikacji': 'This is not a recipe file from this app', 'Zapisano recepturę': 'Recipe saved', 'Przeglądarka nie pozwala zapisywać. Użyj „Zapisz do pliku”.': 'The browser does not allow saving. Use “Save to file”.', 'Otwórz zdjęcie, żeby zacząć.': 'Open a photo to start.',
     // recipe panel
     'Nazwa receptury': 'Recipe name', 'Symulacja filmu': 'Film simulation', 'Zapisz zmiany': 'Save changes', 'Zapisz jako moją': 'Save as mine', 'Kopiuj tekst': 'Copy text', 'Ściąga do FS': 'FS cheat sheet', 'Usuń': 'Delete',
+    'Wyzeruj': 'Reset to 0', 'Ustaw przesunięcie barwowe na zero': 'Set the colour shift to zero',
     'Tony i faktura': 'Tone and texture', 'Przeciągnij pokrętło w bok. Podwójne kliknięcie ustawia zero.': 'Drag a dial sideways. Double-click sets it to zero.', 'Światło i kolor': 'Light and color', 'Tryb balansu bieli': 'White balance mode',
     'Czerwień': 'Red', 'Błękit': 'Blue', 'Mniej': 'Less', 'Więcej': 'More', 'Ekspozycja podglądu': 'Preview exposure', 'Nie trafia do aparatu': 'Not sent to the camera',
     'Przenoszenie moich receptur': 'Move my recipes', 'Zapisz do pliku': 'Save to file', 'Wczytaj z pliku': 'Load from file',
