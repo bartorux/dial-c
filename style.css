@@ -191,7 +191,7 @@ dialog h2{margin:0 0 10px;font-size:23px;font-weight:750;letter-spacing:-.02em;l
  .toast{bottom:24px}
 }
 @media (max-width:1240px){#peekBtn{display:none}}
-@media (max-width:1060px){.long{display:none}}
+@media (max-width:1060px){.long{display:none}.bar{padding-left:14px;padding-right:14px;gap:6px}.bar h1{font-size:21px;margin-right:4px}.bar .btn:not(.icon){padding:0 12px}}
 @media (max-width:520px){.bar h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.btn.icon{display:none}.bar .btn:not(.icon){padding:0 11px;font-size:14.5px}}
 @media (max-width:380px){.bar .btn{padding:0 10px;font-size:14px}.wb{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
