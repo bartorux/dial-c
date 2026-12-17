@@ -45,6 +45,14 @@ Connection mode in the camera: **USB RAW CONV./BACKUP RESTORE**.
 - Windows needs the WinUSB driver for the camera, and macOS may hold the connection. Steps are in the app.
 - Start with a slot you do not need.
 
+## RAW files
+
+- Open a `.RAF` file like any photo. It is developed in the browser with [LibRaw](https://www.libraw.org), nothing is uploaded.
+- White balance and exposure work on the RAW data, and DR200/DR400 use the highlight range stored in the file. The film look itself is an approximation, not Fujifilm's own processing.
+- Computers get full resolution, phones half (about 6.5 MP from a 26 MP file). Lens corrections stored in the file are not applied.
+- Tested with generated files only, not yet with real ones. If a file cannot be developed, the app shows the JPG stored inside it.
+- Decoder sources and build script: `tools/raw/`.
+
 ## New recipes list
 
 Once a day GitHub reads the RSS feed of Fuji X Weekly and stores titles, dates and links only (`tools/nowosci.mjs`). Settings and photos stay with their author.

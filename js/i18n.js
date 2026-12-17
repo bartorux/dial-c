@@ -23,7 +23,9 @@
     'Nie podano wielkości ziarna. Ustawiam drobne.': 'Grain size is not given. Set to small.',
     // messages
     'Nie zapisano pliku': 'File not saved', 'Ta przeglądarka nie uruchamia WebGL2, więc podgląd zdjęcia nie zadziała.': 'This browser cannot run WebGL2, so the photo preview will not work.',
-    'Nie mogę otworzyć tego pliku. Chrome nie czyta HEIC ani RAF, użyj JPG lub PNG.': 'This file will not open. Chrome cannot read HEIC or RAF, use JPG or PNG.',
+    'Nie mogę otworzyć tego pliku. Użyj JPG, PNG albo RAF z aparatu Fujifilm.': 'This file will not open. Use JPG, PNG or a RAF from a Fujifilm camera.',
+    'Wywołuję RAW…': 'Developing RAW…', 'Podgląd RAW. Pełna rozdzielczość za chwilę…': 'RAW preview. Full resolution in a moment…', 'RAW, {0}, {1} × {2}': 'RAW, {0}, {1} × {2}', 'Kończę wywoływać RAW, zaraz zapiszę.': 'Finishing the RAW, saving in a moment.',
+    'Nie udało się wywołać RAW. Pokazuję JPG zapisany w tym pliku.': 'The RAW could not be developed. Showing the JPG stored inside the file.', 'JPG, PNG albo RAW z Fujifilm (RAF)': 'JPG, PNG or Fujifilm RAW (RAF)',
     'Kamera działa tylko przez https albo localhost.': 'The camera works only over https or on localhost.', 'Brak zgody na kamerę. Włącz ją w ustawieniach strony.': 'Camera access is blocked. Allow it in the site settings.', 'Nie znalazłem kamery.': 'No camera found.',
     'Zapisano zdjęcie {0} × {1}': 'Saved a {0} × {1} photo', 'Skopiowano recepturę': 'Recipe copied', 'Przeglądarka nie pozwala kopiować': 'The browser does not allow copying', 'Usunięto recepturę': 'Recipe deleted',
     'Wczytano receptury: {0}': 'Recipes loaded: {0}', 'To nie jest plik z recepturami z tej aplikacji': 'This is not a recipe file from this app', 'Zapisano recepturę': 'Recipe saved', 'Przeglądarka nie pozwala zapisywać. Użyj „Zapisz do pliku”.': 'The browser does not allow saving. Use “Save to file”.', 'Otwórz zdjęcie, żeby zacząć.': 'Open a photo to start.',

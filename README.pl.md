@@ -40,6 +40,14 @@ GitHub może wstrzymać codzienne uruchamianie, gdy w repozytorium długo nic si
 | Receptura ze screenshota | tak | tak, do sprawdzenia na telefonie |
 | Wgrywanie do aparatu | tak | nie, Safari nie obsługuje USB |
 
+## Pliki RAW
+
+- Plik `.RAF` otwierasz jak zwykłe zdjęcie. Wywołuje go przeglądarka (LibRaw), nic nie jest nigdzie wysyłane.
+- Balans bieli i ekspozycja działają na danych RAW, a DR200 i DR400 korzystają z zapasu w jasnych partiach. Sam wygląd filmu to przybliżenie, nie procesor Fujifilm.
+- Komputer dostaje pełną rozdzielczość, telefon połowę boku (ok. 6,5 Mpx z 26 Mpx). Korekty obiektywu zapisane w pliku nie są stosowane.
+- Sprawdzone na razie tylko na sztucznych plikach. Gdy wywołanie się nie uda, aplikacja pokazuje JPG z wnętrza pliku.
+- Źródła dekodera i skrypt budowania: `tools/raw/`.
+
 ## Aparat
 
 Tryb połączenia w aparacie: **KONW. RAW/PRZYWR. KOPII USB** (po angielsku USB RAW CONV./BACKUP RESTORE).

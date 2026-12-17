@@ -38,7 +38,7 @@
   in vec2 uv; out vec4 o;
   uniform sampler2D src, blur, hue;
   uniform vec2 px; uniform vec3 wb; uniform float ev, con, lift, top, sat, hi, sh, cc, fxb, clar, sharp, grain, gsize, seed, shoulder, mono;
-  uniform vec3 mixw; uniform vec2 tsh, thl; uniform vec2 dim;
+  uniform vec3 mixw; uniform vec2 tsh, thl; uniform vec2 dim; uniform float raw, rk, rn; uniform vec3 rg;
   vec3 lin(vec3 c){ return mix(c/12.92, pow((c+.055)/1.055, vec3(2.4)), step(.04045,c)); }
   vec3 enc(vec3 c){ c=max(c,0.); return mix(c*12.92, 1.055*pow(c,vec3(1./2.4))-.055, step(.0031308,c)); }
   vec3 toLab(vec3 c){ vec3 m=vec3(dot(c,vec3(.4122214708,.5363325363,.0514459929)),dot(c,vec3(.2119034982,.6806995451,.1073969566)),dot(c,vec3(.0883024619,.2817188376,.6299787005)));
@@ -55,13 +55,15 @@
     x-=sh*.050*4.*x*(1.-x)*(1.-smoothstep(.12,.62,x));
     return lift+x*(top-lift);
   }
+  // RAW: liniowe światło z zapasem w jasnych partiach. Ekspozycja i balans działają przed krzywą, jak w aparacie.
+  vec3 px3(vec3 t){ if(raw<.5) return t; vec3 x=pow(pow(t,vec3(2.2))*rg,vec3(1.5)); return enc(min(rn*x/(x+rk),1.)); }
   void main(){
-    vec3 c=texture(src,uv).rgb;
-    vec3 n=(texture(src,uv+vec2(px.x,0)).rgb+texture(src,uv-vec2(px.x,0)).rgb+texture(src,uv+vec2(0,px.y)).rgb+texture(src,uv-vec2(0,px.y)).rgb)*.25;
+    vec3 c=px3(texture(src,uv).rgb);
+    vec3 n=(px3(texture(src,uv+vec2(px.x,0)).rgb)+px3(texture(src,uv-vec2(px.x,0)).rgb)+px3(texture(src,uv+vec2(0,px.y)).rgb)+px3(texture(src,uv-vec2(0,px.y)).rgb))*.25;
     vec3 w=vec3(.299,.587,.114);
     float y=dot(c,w);
     c+=(y-dot(n,w))*sharp;
-    float yb=dot(texture(blur,uv).rgb,w);
+    float yb=dot(px3(texture(blur,uv).rgb),w);
     c+=clamp(y-yb,-.25,.25)*clar*4.*y*(1.-y);
     vec3 l=lin(clamp(c,0.,1.))*wb*exp2(ev);
     if(mono>.5){ float g=dot(l,mixw); vec3 e=curve(enc(vec3(g))); vec3 L=toLab(lin(e)); L.yz=mix(tsh,thl,smoothstep(.2,.9,L.x))*smoothstep(0.,.25,L.x)*(1.-smoothstep(.93,1.,L.x)); c=enc(toRgb(L)); }
@@ -100,10 +102,12 @@
       this.max = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 8192);
       this.hueSim = null; this.w = this.h = 0;
     }
+    // el: obraz, płótno, wideo albo RAW z raw.js ({data, gain, wb})
     setSource(el, w, h) {
-      const gl = this.gl; this.w = w; this.h = h;
+      const gl = this.gl; this.w = w; this.h = h; this.raw = el.data && el.gain ? el : null;
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.src); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el);
+      if (this.raw) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB10_A2, w, h, 0, gl.RGBA, gl.UNSIGNED_INT_2_10_10_10_REV, el.data);
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el);
       const k = 320 / Math.max(w, h), sw = Math.max(1, Math.round(w * k)), shh = Math.max(1, Math.round(h * k));
       for (let i = 0; i < 2; i++) { gl.bindTexture(gl.TEXTURE_2D, this.small[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sw, shh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb[i]); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.small[i], 0); }
       gl.useProgram(this.blur.p); gl.uniform1i(this.blur.u.t, 0); gl.uniform1f(this.blur.u.flip, 0); gl.viewport(0, 0, sw, shh);
@@ -139,13 +143,21 @@
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.src); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.small[1]); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.hue);
       gl.uniform1i(u.src, 0); gl.uniform1i(u.blur, 1); gl.uniform1i(u.hue, 2); f('flip', 1);
       const s = Math.max(1, this.w / 1800); gl.uniform2f(u.px, s / this.w, s / this.h);
-      const dk = r.wb === 0x8007 ? (1e6 / 5500 - 1e6 / r.kelvin) / 11 : WB_K[r.wb] ? (1e6 / 5500 - 1e6 / (5500 + WB_K[r.wb])) / 11 : 0; // w miredach, łagodnie
+      // Krzywa RAW: szarość 18% zostaje na miejscu, a biel wypada tam, gdzie pozwala zakres dynamiki z receptury.
+      const raw = this.raw; let rwb = [1, 1, 1], known = false, cut = false;
+      f('raw', raw ? 1 : 0);
+      if (raw) {
+        const want = { 100: 1.65, 200: 3.3, 400: 6.6 }[r.dr], W = Math.max(1, Math.min(raw.gain, want)), A = W ** 1.5, B = 0.18 ** 1.5, t = 1 / 0.18, k = (A * B * (t - 1)) / (A - t * B); cut = raw.gain < want * 0.9;
+        if (!off) { known = !!raw.wb[r.wb]; rwb = raw.wb[r.wb] || (r.wb === 0x8007 && raw.wb[4]) || rwb; }
+        const e = raw.gain * Math.pow(2, off ? 0 : ev); gl.uniform3f(u.rg, ...rwb.map((x) => x * e)); f('rk', k); f('rn', (A + k) / A);
+      }
+      const dk = known ? 0 : r.wb === 0x8007 ? (1e6 / 5500 - 1e6 / r.kelvin) / 11 : WB_K[r.wb] ? (1e6 / 5500 - 1e6 / (5500 + WB_K[r.wb])) / 11 : 0; // w miredach, łagodnie
       let g = [Math.exp(dk * 0.030 + r.r * 0.026), Math.exp(-(r.r + r.b) * 0.004), Math.exp(-dk * 0.042 + r.b * 0.030)];
       const n = 0.2126 * g[0] + 0.7152 * g[1] + 0.0722 * g[2]; g = g.map((x) => x / n);
       gl.uniform3f(u.wb, ...(off ? [1, 1, 1] : g));
-      f('ev', off ? 0 : ev); f('con', off ? 0 : L.c); f('lift', off ? 0 : L.lift || 0); f('top', off ? 1 : L.top || 1);
-      f('sat', off ? 1 : L.mono ? 1 : L.sat * (1 + r.color * 0.085)); f('hi', r.hi); f('sh', r.sh); f('shoulder', off ? 0 : { 100: 0, 200: 0.6, 400: 1.2 }[r.dr]);
-      f('cc', r.cc); f('fxb', r.fxb); f('clar', r.clarity * 0.16); f('sharp', off ? 0 : r.sharp * 0.16 - Math.max(0, r.nr) * 0.05);
+      f('ev', off || raw ? 0 : ev); f('con', off ? 0 : L.c); f('lift', off ? 0 : L.lift || 0); f('top', off ? 1 : L.top || 1);
+      f('sat', off ? 1 : L.mono ? 1 : L.sat * (1 + r.color * 0.085)); f('hi', r.hi); f('sh', r.sh); f('shoulder', off || (raw && !cut) ? 0 : { 100: 0, 200: 0.6, 400: 1.2 }[r.dr]);
+      f('cc', r.cc); f('fxb', r.fxb); f('clar', r.clarity * 0.16); f('sharp', (raw ? 0.22 : 0) + (off ? 0 : r.sharp * 0.16 - Math.max(0, r.nr) * 0.05));
       f('mono', L.mono ? 1 : 0); gl.uniform3f(u.mixw, ...(L.mono || [0.3, 0.59, 0.11])); gl.uniform2f(u.tsh, ...(L.sh || [0, 0])); gl.uniform2f(u.thl, ...(L.hl || [0, 0]));
       f('grain', [0, 0, 0.075, 0.135, 0.085, 0.15][r.grain]);
       // Ziarno liczone w ułamku kadru, więc na podglądzie i w pliku wygląda tak samo.

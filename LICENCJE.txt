@@ -352,3 +352,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 "Photo of Valley" by Aniket Deole, Unsplash License (https://unsplash.com/license), https://unsplash.com/photos/M6XC789HLe8
 Resized, shadows slightly lifted.
 From the elementary OS wallpaper collection: https://github.com/elementary/wallpapers
+
+LibRaw (js/raw-decoder.js), RAW decoder, https://www.libraw.org
+Copyright (C) 2008-2026 LibRaw LLC. Dual licensed: LGPL 2.1 or CDDL 1.0, full texts in tools/raw/.
+Built unmodified from https://github.com/LibRaw/LibRaw commit 81b02b2 with the wrapper and script in tools/raw/.

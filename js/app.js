@@ -40,10 +40,29 @@
   window.addEventListener('resize', () => redraw());
   const redraw = () => { if (!queued && !stream) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } };
 
+  // RAW: najpierw szybki podgląd, potem w tle pełna rozdzielczość. Telefon zostaje przy połowie, bo całość nie mieści się w pamięci.
+  let stopRaw = null;
+  const note = (t) => { $('rawInfo').textContent = t; $('rawInfo').hidden = !t; };
+  async function loadRaw(file) {
+    if (stopRaw) stopRaw(); let first = true, done; const ready = new Promise((ok) => { done = ok; }), id = {}; loadRaw.id = id;
+    stopCam(); $('credit').hidden = true; note(T('Wywołuję RAW…'));
+    const buf = await file.arrayBuffer(); if (loadRaw.id !== id) return;
+    const full = !matchMedia('(pointer:coarse)').matches && engine.max >= 6400;
+    const fallback = async (e) => { done(); if (loadRaw.id !== id) return; console.warn('RAW', e); if (!first) { note(''); return; } const j = window.Raw.embedded(buf); note(''); if (j) { await loadPhoto(j); toast(T('Nie udało się wywołać RAW. Pokazuję JPG zapisany w tym pliku.')); } else toast(T('Nie mogę otworzyć tego pliku. Użyj JPG, PNG albo RAF z aparatu Fujifilm.')); };
+    const stop = window.Raw.develop(buf, full, (s, last) => {
+      if (loadRaw.id !== id) return; photo = { c: s, w: s.w, h: s.h, ready };
+      if (!stream) { engine.setSource(s, s.w, s.h); draw(); if (first) thumbs(s, s.w, s.h); } first = false;
+      note(last ? T('RAW, {0}, {1} × {2}', s.model, s.w, s.h) : T('Podgląd RAW. Pełna rozdzielczość za chwilę…')); if (last) done();
+    }, fallback);
+    stopRaw = () => { stop(); done(); };
+  }
+
   async function loadPhoto(blob, sample) {
     if (!engine) return;
+    if (window.Raw.is(blob)) return loadRaw(blob);
+    if (stopRaw) { stopRaw(); stopRaw = null; } loadRaw.id = null; note('');
     const url = URL.createObjectURL(blob), img = new Image();
-    try { img.src = url; await img.decode(); } catch (_) { URL.revokeObjectURL(url); toast(T('Nie mogę otworzyć tego pliku. Chrome nie czyta HEIC ani RAF, użyj JPG lub PNG.')); return; }
+    try { img.src = url; await img.decode(); } catch (_) { URL.revokeObjectURL(url); toast(T('Nie mogę otworzyć tego pliku. Użyj JPG, PNG albo RAF z aparatu Fujifilm.')); return; }
     stopCam();
     // Safari na iPhonie nie tworzy płócien większych niż ok. 16 mln pikseli
     const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -79,6 +98,7 @@
   }
   async function savePhoto() {
     if (!photo) return;
+    if (photo.ready) { let late = true; photo.ready.then(() => { late = false; }); await Promise.resolve(); if (late) { $('saveBtn').disabled = true; toast(T('Kończę wywoływać RAW, zaraz zapiszę.')); await photo.ready; $('saveBtn').disabled = !!stream; if (stream) return; } }
     engine.render(cur, { width: photo.w, height: photo.h, ev });
     const blob = await new Promise((r) => $('view').toBlob(r, 'image/jpeg', 0.94)); draw();
     const name = fileName(cur.name) + '-' + stamp() + '.jpg', f = new File([blob], name, { type: 'image/jpeg' });
@@ -140,16 +160,17 @@
   function pick(i) { const a = all(); i = Math.max(0, Math.min(a.length - 1, i)); if (a[i].id !== cur.id) { cur = { ...a[i] }; drawRecipe(); redraw(); } turn(i); }
 
   // Miniatury to prawdziwy podgląd Twojego zdjęcia w każdym stylu.
-  let mini = null, miniSrc = null;
+  let mini = null, miniSrc = null, miniRaw = false;
   function thumbs(src, w, h) {
     if (!engine) return;
     try {
       if (!mini) mini = new window.Engine(document.createElement('canvas'));
       if (src) {
-        const c = miniSrc || (miniSrc = document.createElement('canvas')); c.width = 292; c.height = 194;
-        const k = Math.max(292 / w, 194 / h); c.getContext('2d').drawImage(src, (292 - w * k) / 2, (194 - h * k) / 2, w * k, h * k); mini.setSource(c, 292, 194);
+        if (src.data) { miniSrc = null; const s = window.Raw.cover(src, 292, 194); mini.setSource(s, 292, 194); miniRaw = true; } else {
+        miniRaw = false; const c = miniSrc || (miniSrc = document.createElement('canvas')); c.width = 292; c.height = 194;
+        const k = Math.max(292 / w, 194 / h); c.getContext('2d').drawImage(src, (292 - w * k) / 2, (194 - h * k) / 2, w * k, h * k); mini.setSource(c, 292, 194); }
       }
-      if (!miniSrc) return;
+      if (!miniSrc && !miniRaw) return;
       const a = all(); strip.querySelectorAll('.cell').forEach((b) => { const r = a[b.dataset.i]; mini.render({ ...r, grain: 1 }, { width: 292, height: 194 }); b.querySelector('canvas').getContext('2d').drawImage(mini.cv, 0, 0); });
     } catch (_) {}
   }
